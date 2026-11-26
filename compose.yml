@@ -11,9 +11,6 @@ services:
     environment:
       - TZ=${TZ}
       - NODE_ENV=production
-    volumes:
-      - /etc/localtime:/etc/localtime:ro
-      - /etc/timezone:/etc/timezone:ro
     networks:
       - iam-network
     restart: unless-stopped
@@ -30,8 +27,6 @@ services:
       - TZ=${TZ}
     volumes:
       - iam-db-data:/var/lib/postgresql
-      - /etc/localtime:/etc/localtime:ro
-      - /etc/timezone:/etc/timezone:ro
     networks:
       - iam-network
     restart: unless-stopped
