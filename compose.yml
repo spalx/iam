@@ -34,13 +34,14 @@ services:
 
   iam-db-backup:
     mem_limit: 512m
-    image: ghcr.io/spalx/db-backup:1.2
+    image: ghcr.io/spalx/db-backup:1.5
     depends_on:
       - iam-db
     env_file:
       - .env
     environment:
       - BKP_CRON_ENABLED=1
+      - BKP_ENCRYPTION_REQUIRED=1
       - BKP_CRON_SCHEDULE=0 */12 * * *
       - BKP_RETENTION_DAYS=14
       - BKP_DB_TYPE=postgres
