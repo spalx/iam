@@ -12,6 +12,7 @@ const CONFIG_VARIABLES = [
   'AUTH_CODE_EXPIRES_IN',
   'AUTH_CODE_LENGTH',
   'AUTH_CODE_MAX_ATTEMPTS',
+  'AUTH_CODE_DIGITS_ONLY_ROLES',
   'PASSWORD_SALT',
   'DB_USER',
   'DB_PASSWORD',
@@ -65,6 +66,7 @@ describe('appConfig', () => {
         AUTH_CODE_EXPIRES_IN: '30',
         AUTH_CODE_LENGTH: '8',
         AUTH_CODE_MAX_ATTEMPTS: '3',
+        AUTH_CODE_DIGITS_ONLY_ROLES: ' member , guest ,',
         PASSWORD_SALT: 'salt',
         DB_USER: 'identity-user',
         DB_PASSWORD: 'identity-secret',
@@ -89,6 +91,7 @@ describe('appConfig', () => {
           auth_code_expires_in: 30,
           auth_code_length: 8,
           auth_code_max_attempts: 3,
+          auth_code_digits_only_roles: ['member', 'guest'],
         },
         user: { password_salt: 'salt' },
         db: {
@@ -144,6 +147,15 @@ describe('appConfig', () => {
   it('should allow 5 wrong codes per challenge when AUTH_CODE_MAX_ATTEMPTS is unset', async () => {
     expect((await loadConfig({})).auth.auth_code_max_attempts).toBe(5);
   });
+
+  it.each([undefined, '', ' , '])(
+    'should make no role digits-only when AUTH_CODE_DIGITS_ONLY_ROLES is %p',
+    async (value) => {
+      const config = await loadConfig(value === undefined ? {} : { AUTH_CODE_DIGITS_ONLY_ROLES: value });
+
+      expect(config.auth.auth_code_digits_only_roles).toEqual([]);
+    }
+  );
 
   it('should be frozen', async () => {
     const config = await loadConfig({});

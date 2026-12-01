@@ -1,5 +1,5 @@
 import jwt, { SignOptions, Algorithm } from 'jsonwebtoken';
-import { randomBytes, createPublicKey, KeyObject } from 'crypto';
+import { randomBytes, randomInt, createPublicKey, KeyObject } from 'crypto';
 import { exportJWK } from 'jose';
 import { Repository, EntityManager, LessThan } from 'typeorm';
 import {
@@ -272,7 +272,9 @@ class AuthService {
     // Judged by IAM's clock, which set the expiry: the database's may run in another zone
     await this.authCodeRepository.delete({ expires_at: LessThan(new Date()) });
 
-    const code = this.generateRandomString(appConfig.auth.auth_code_length);
+    const code = this.digitsOnly(user)
+      ? this.generateDigits(appConfig.auth.auth_code_length)
+      : this.generateRandomString(appConfig.auth.auth_code_length);
     const challengeId = randomBytes(CHALLENGE_ID_BYTES).toString('base64url');
 
     const authCode = new AuthCodeEntity();
@@ -285,6 +287,14 @@ class AuthService {
 
     // The only time the code is readable: the caller delivers it
     return { challenge_id: challengeId, mfa_code: code };
+  }
+
+  private digitsOnly(user: UserEntity): boolean {
+    return (user.roles ?? []).some((role) => appConfig.auth.auth_code_digits_only_roles.includes(role.name));
+  }
+
+  private generateDigits(length: number): string {
+    return Array.from({ length }, () => randomInt(0, 10)).join('');
   }
 
   private generateRandomString(length = 6): string {

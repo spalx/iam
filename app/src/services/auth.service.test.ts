@@ -1,4 +1,4 @@
-import { createHash, createPublicKey } from 'crypto';
+import crypto, { createHash, createPublicKey } from 'crypto';
 import jwt, { JwtHeader, JwtPayload } from 'jsonwebtoken';
 import { BadRequestError, NotFoundError, UnauthorizedError } from '@spalx/rest-pkg';
 
@@ -378,6 +378,53 @@ describe('AuthService - authenticate', () => {
       expect(authCodeRepository.delete.mock.invocationCallOrder[0]).toBeLessThan(
         authCodeSave.mock.invocationCallOrder[0]
       );
+    });
+  });
+
+  describe('should_issue_a_digits_only_code_to_a_user_with_a_role_named_in_AUTH_CODE_DIGITS_ONLY_ROLES', () => {
+    const customerRole = (): RoleEntity =>
+      Object.assign(new RoleEntity(), { id: 'role-2', name: 'customer', permissions: ['customers.get.me'] });
+
+    it('should issue 6 digits to a user with the customer role', async () => {
+      // Arrange
+      jest
+        .mocked(userService.findUserByIdentity)
+        .mockResolvedValueOnce(buildUser({ mfa_enabled: true, roles: [customerRole()] }));
+
+      // Act
+      const result = await authService.authenticate({ identity: '0555555555' });
+
+      // Assert
+      expect(result.mfa_code).toMatch(/^[0-9]{6}$/);
+      const saved = authCodeSave.mock.instances[0] as AuthCodeEntity;
+      expect(saved.code_hash).toBe(hashAuthCode(result.challenge_id, result.mfa_code));
+    });
+
+    it('should issue digits when any of the user’s roles is named', async () => {
+      const adminRole = buildUser().roles[0];
+      jest
+        .mocked(userService.findUserByIdentity)
+        .mockResolvedValueOnce(buildUser({ mfa_enabled: true, roles: [adminRole, customerRole()] }));
+
+      const result = await authService.authenticate({ identity: '0555555555' });
+
+      expect(result.mfa_code).toMatch(/^[0-9]{6}$/);
+    });
+
+    it('should keep a leading zero, so the code is still 6 digits and matches its hash', async () => {
+      const randomInt = jest.spyOn(crypto, 'randomInt') as unknown as jest.Mock;
+      randomInt.mockReturnValueOnce(0).mockReturnValueOnce(0).mockReturnValue(7);
+      jest
+        .mocked(userService.findUserByIdentity)
+        .mockResolvedValueOnce(buildUser({ mfa_enabled: true, roles: [customerRole()] }));
+
+      const result = await authService.authenticate({ identity: '0555555555' });
+
+      expect(result.mfa_code).toBe('007777');
+      expect(randomInt).toHaveBeenCalledWith(0, 10);
+      const saved = authCodeSave.mock.instances[0] as AuthCodeEntity;
+      expect(saved.code_hash).toBe(hashAuthCode(result.challenge_id, '007777'));
+      randomInt.mockRestore();
     });
   });
 

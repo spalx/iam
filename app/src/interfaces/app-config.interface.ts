@@ -14,6 +14,8 @@ export interface IAppConfig {
     auth_code_length: number;
     // Wrong codes a sign-in challenge accepts before it is spent
     auth_code_max_attempts: number;
+    // Users holding any of these roles get codes of digits only
+    auth_code_digits_only_roles: string[];
   };
   user: {
     password_salt: string;

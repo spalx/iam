@@ -7,6 +7,13 @@ function positiveInteger(value: string | undefined, fallback: number): number {
   return value && Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
 
+function nameList(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name.length > 0);
+}
+
 const appConfig: IAppConfig = {
   app: {
     port: Number(process.env.PORT),
@@ -22,6 +29,7 @@ const appConfig: IAppConfig = {
     auth_code_expires_in: Number(process.env.AUTH_CODE_EXPIRES_IN),
     auth_code_length: Number(process.env.AUTH_CODE_LENGTH),
     auth_code_max_attempts: positiveInteger(process.env.AUTH_CODE_MAX_ATTEMPTS, DEFAULT_AUTH_CODE_MAX_ATTEMPTS),
+    auth_code_digits_only_roles: nameList(process.env.AUTH_CODE_DIGITS_ONLY_ROLES),
   },
   user: {
     password_salt: process.env.PASSWORD_SALT || '',

@@ -20,6 +20,7 @@ const TEST_ENV: Record<string, string> = {
   REFRESH_TOKEN_EXPIRES_IN: '604800',
   AUTH_CODE_EXPIRES_IN: '45',
   AUTH_CODE_LENGTH: '6',
+  AUTH_CODE_DIGITS_ONLY_ROLES: 'customer',
 };
 
 for (const [name, value] of Object.entries(TEST_ENV)) {
