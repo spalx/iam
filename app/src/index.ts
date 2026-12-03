@@ -4,6 +4,7 @@ import { appService } from '@spalx/app-life-cycle-pkg';
 
 import app from './app';
 import { redactSensitiveLogFields } from './common/log-redaction';
+import { startHealthServer } from './common/health/health-server';
 
 redactSensitiveLogFields();
 
@@ -12,6 +13,7 @@ async function startServer(): Promise<void> {
     logger.info('Starting IAM service');
 
     await appService.run(app);
+    await startHealthServer();
 
     logger.info('IAM service running');
   } catch (error) {

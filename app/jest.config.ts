@@ -2,6 +2,7 @@ import type { Config } from 'jest';
 
 // Modules held to the coverage threshold. A module is added in the same change that adds its tests.
 const COVERED_MODULES: string[] = [
+  'src/common/health/health-server.ts',
   'src/app.ts',
   'src/config/app.config.ts',
   'src/config/db.config.ts',
@@ -38,6 +39,8 @@ const COVERED_MODULES: string[] = [
   'src/entities/user/user.entity.ts',
   'src/entities/user/role.entity.ts',
   'src/datasources/users.datasource.ts',
+  'src/common/db/migration-runner.ts',
+  'src/migrate.ts',
 ];
 
 // Compiles each file on its own, as tsc would emit it, without type-checking (pnpm typecheck does that).

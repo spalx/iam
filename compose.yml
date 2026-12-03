@@ -5,7 +5,8 @@ services:
       context: .
       target: production
     depends_on:
-      - iam-db
+      iam-db:
+        condition: service_healthy
     env_file:
       - .env
     environment:
@@ -13,6 +14,20 @@ services:
       - NODE_ENV=production
     networks:
       - iam-network
+    healthcheck:
+      # Answers once the service has finished starting. The port is the service's HEALTH_PORT.
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3990/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+      start_interval: 2s
     restart: unless-stopped
 
   iam-db:
@@ -29,6 +44,14 @@ services:
       - iam-db-data:/var/lib/postgresql
     networks:
       - iam-network
+    healthcheck:
+      # Over TCP: while it initialises a new database, Postgres listens on its socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
     restart: unless-stopped
     command: postgres -c timezone=${TZ} -c log_timezone=${TZ}
 
@@ -36,7 +59,8 @@ services:
     mem_limit: 512m
     image: ghcr.io/spalx/db-backup:1.5
     depends_on:
-      - iam-db
+      iam-db:
+        condition: service_healthy
     env_file:
       - .env
     environment:
