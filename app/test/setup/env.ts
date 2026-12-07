@@ -1,6 +1,14 @@
+import { generateKeyPairSync } from 'crypto';
 import { relative, isAbsolute } from 'path';
 
 import { TEST_KEY_FILES } from './test-keys';
+
+// A key pair made for each run: a test that starts the app needs a valid key, and none is ever committed.
+const transportKey = generateKeyPairSync('ed25519');
+const transportPublicKey = transportKey.publicKey
+  .export({ format: 'der', type: 'spki' })
+  .subarray(12)
+  .toString('base64');
 
 // Runs before any module loads, because the config files read process.env on import. Values already
 // set are kept, so the integration global setup can supply the real database connection.
@@ -21,6 +29,8 @@ const TEST_ENV: Record<string, string> = {
   AUTH_CODE_EXPIRES_IN: '45',
   AUTH_CODE_LENGTH: '6',
   AUTH_CODE_DIGITS_ONLY_ROLES: 'customer',
+  TRANSPORT_PRIVATE_KEY: transportKey.privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64'),
+  TRANSPORT_TRUSTED_KEYS: `api-gateway:${transportPublicKey}`,
 };
 
 for (const [name, value] of Object.entries(TEST_ENV)) {

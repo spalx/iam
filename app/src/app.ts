@@ -6,6 +6,7 @@ import { serviceDiscoveryService } from '@spalx/service-discovery-pkg';
 
 import appDataSource from '@/common/db/app-data-source';
 import appConfig from '@/config/app.config';
+import { ACTION_CALLERS, transportSigningOptions } from '@/config/transport.config';
 import BaseCommand from '@/commands/base.command';
 import {
   GetJWKSCommand,
@@ -34,7 +35,7 @@ class App implements IAppPkg {
   private httpTransportAdapter: HTTPTransportAdapter;
 
   constructor() {
-    this.httpTransportAdapter = new HTTPTransportAdapter(appConfig.app.port);
+    this.httpTransportAdapter = new HTTPTransportAdapter(appConfig.app.port, transportSigningOptions(SERVICE_NAME));
 
     transportService.registerTransport(TransportAdapterName.HTTP, this.httpTransportAdapter);
 
@@ -54,7 +55,7 @@ class App implements IAppPkg {
   }
 
   async shutdown(): Promise<void> {
-    await serviceDiscoveryService.deregisterService(appConfig.app.host);
+    await serviceDiscoveryService.deregisterService(SERVICE_NAME);
     await appDataSource.destroy();
   }
 
@@ -95,10 +96,14 @@ class App implements IAppPkg {
   }
 
   private setActionHandler(action: string, cmd: BaseCommand, returns = true): void {
-    transportService.setActionHandler(action, async (req: CorrelatedMessage) => {
-      const res = await cmd.execute(req);
-      return returns ? (res as object) : {};
-    });
+    transportService.setActionHandler(
+      action,
+      async (req: CorrelatedMessage) => {
+        const res = await cmd.execute(req);
+        return returns ? (res as object) : {};
+      },
+      ACTION_CALLERS
+    );
   }
 }
 

@@ -29,6 +29,7 @@ import {
   GetUsersCommand,
   UpdateUserCommand,
 } from '@/commands/user';
+import appConfig from '@/config/app.config';
 
 jest.mock('@/common/db/app-data-source', () => ({
   __esModule: true,
@@ -190,9 +191,17 @@ describe('App', () => {
   });
 
   describe('App - shutdown', () => {
-    it('should deregister under the configured host, then disconnect', async () => {
+    it('should deregister its own service name, whatever its host, then disconnect', async () => {
+      // Arrange
+      const host = appConfig.app.host;
+      appConfig.app.host = 'iam-1.internal';
+
       // Act
-      await app.shutdown?.();
+      try {
+        await app.shutdown?.();
+      } finally {
+        appConfig.app.host = host;
+      }
 
       // Assert
       expect(serviceDiscoveryService.deregisterService).toHaveBeenCalledWith('iam');
