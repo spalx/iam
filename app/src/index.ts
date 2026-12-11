@@ -1,3 +1,4 @@
+import '@spalx/telemetry-pkg/register';
 import 'reflect-metadata';
 import { logger } from '@spalx/common-loggers-pkg';
 import { appService } from '@spalx/app-life-cycle-pkg';

@@ -5,6 +5,7 @@ minimumReleaseAgeExclude:
   - '@spalx/iam-pkg'
   - '@spalx/rest-pkg'
   - '@spalx/service-discovery-pkg'
+  - '@spalx/telemetry-pkg'
   - '@spalx/transport-pkg'
 allowBuilds:
   msgpackr-extract: true
